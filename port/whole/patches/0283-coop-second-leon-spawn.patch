@@ -1,0 +1,43 @@
+--- a/include/em.h
++++ b/include/em.h
+@@ -203,2 +203,3 @@
+ extern cPlayer* pPL;
++extern cPlayer* pPL2;  // port (co-op test, step 1a): the second Leon, created but never moved
+ extern cEm* pSUB;  // partner character (a cSubChar)
+--- a/src/game/em.cpp
++++ b/src/game/em.cpp
+@@ -53,2 +53,3 @@
+ cPlayer* pPL;
++cPlayer* pPL2;
+ cEm* pSUB;
+@@ -215,2 +216,3 @@
+     pPL = 0;
++    pPL2 = 0;
+     pSUB = 0;
+@@ -367,2 +369,5 @@
+         return;
++    }
++    if (pEm == pPL2) {
++        return;
+     }
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -490,3 +490,18 @@
+     if (!SysFlagChk(pG, SYS_DOORDEMO)) {
++        /* port (co-op test, step 1a): a second Leon in work slot 1, created BEFORE the real player
++           so that the constructor's `pPL = this` ends on the real player. emMove skips it: it is
++           only put next to the real player and never moved. */
++        pPL2 = 0;
++        if (pG->pl_type == 0) {
++            pPL2 = (cPlayer*) EmMgr.create(0, 1);
++        }
+         EmMgr.create(0, 0);
++        if (pPL2 != 0 && pPL != 0) {
++            Vec coopPos = pPL->pos;
++            coopPos.x += 250.0f;
++            pPL2->setPos(&coopPos);
++            pPL2->ang = pPL->ang;
++            pPL2->matUpdate();
++            pPL2->partsWorldCalc();
++        }
+         PlRegistRoomEff((PlEffRoom*) effRoom);
